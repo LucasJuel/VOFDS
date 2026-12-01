@@ -1,0 +1,49 @@
+\begin{landscape}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.03\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.07\linewidth}}
+\caption{Verification plan.}\label{tab:vplan}\\
+\hline
+\textbf{ID} & \textbf{Design requirement} & \textbf{Coverage} & \textbf{Verification criteria} & \textbf{Priority} & \textbf{Type} \\
+\hline
+\endfirsthead
+\hline
+\textbf{ID} & \textbf{Design requirement} & \textbf{Coverage} & \textbf{Verification criteria} & \textbf{Priority} & \textbf{Type} \\
+\hline
+\endhead
+1 & It shall be possible to reset the state of the Memory Arbiter by toggling the rst input signal & Reset coverage: rst toggle: 0 $\rightarrow$ 1, 1 $\rightarrow$ 0 Sample crit: posedge clk & Reset checker: rst == 1, all outputs at default & High & Design \\
+\hline
+2 & All signals shall react to the rising edge of the input clk signal & N/A & Clock checker: all signals are stable on posedge clk & Low & Design \\
+\hline
+3 & The architecture contains: 3 CIFs, 1 MIF, 1 APB; & N/A & Check if architecture contains 3 CIFs, 1 MIF and 1 APB & Low & Design \\
+\hline
+4 & The priority of the clients is configurable by registers & Priority coverage: Prio regs: 0, [1:84], [85:169], [170:254], 255. Sample Crit.: enable == 1 \&\& mode == 1 & Register checker: read\_dprio\_reg() == written value & High & Design \\
+\hline
+5 & The priority of the clients can change dynamically & Change coverage: Prio regs: 0, [1:84], [85:169], [170:254], 255. Sample crit: enable == 1 \&\& mode == 1 & Register checker: read\_dprio\_reg() == written value, after change & High & Design \\
+\hline
+6 & The Memory Arbiter must be disabled to change the dynamic priority & Criteria coverage: enable: 0, 1. Sample crit: dprio write & Checker: Assert no dprio write when enable == 1 & High & Design \\
+\hline
+7 & Before re-enabling the Memory Arbiter after a dynamic priority change, the internal sort algorithm must be finished & Re-enable delay: enable after 1-5 cycles is too early; enable after 6+ is on time & Checker: assert enable != 1 within 6 clock cycles after a dprio write & High & Design \\
+\hline
+8 & The MIF should communicate with a single CIF at a time. Two (or more) CIFs cannot be ACK'ed in the same clock cycle & Concurrent requests of clients 1-3 & Concurrency checker: assert only 1 cX\_ack is high at a time & High & Design \\
+\hline
+9 & The MIF should accept the request of the CIF with the highest priority. If all clients have the same priority then the default priority must be respected: CIF1 before CIF2 before CIF3 & Concurrency coverage: concurrent requests of 3 clients, mode: 0, 1, prio regs: all equal, all different. Sample crit: enable == 1 & Priority checker: highest priority requesting CIF is served; tie: CIF1, CIF2, CIF3 & High & Design \\
+\hline
+10 & The MIF should close handshake/communication with CIF by sending an acknowledge signal & Ack coverage: cX\_ack for CIF1-3 on rd and wr. Sample crit: m\_ack == 1 & Handshake checker: m\_ack == (c1\_ack \textbar{}\textbar{} c2\_ack \textbar{}\textbar{} c3\_ack), and an ACK'ed CIF has rd == 1 or wr == 1 & High & Design \\
+\hline
+11 & The CIF and the MIF are following SDT protocol &  &  &  & Design \\
+\hline
+12 & The CRC interface follows the sSDT protocol &  &  &  & Design \\
+\hline
+13 & The CRC interface broadcasts the checksum in the acknowledge phase of the MIF &  &  &  & Design \\
+\hline
+14 & The CRC module calculates the checksum using the polynomial 0x07 based on the vector \{addr,data\} &  &  &  & Design \\
+\hline
+15 & when rst is high, valid can not be high & Reset Coverage: rst toggle: 0 $\rightarrow$ 1, 1 $\rightarrow$ 0 Sample crit: posedge clk & Reset checker: rst == 1 $\rightarrow$ valid !== 1 & High & Protocol \\
+\hline
+16 & when valid is high, data must have a valid value & Data Coverage: data signal: 0, [1:MAX-1], MAX Sample crit: rst == 0 \&\& valid == 1 & Data checker: (rst == 0 \&\& valid == 1) $\rightarrow$ data !== X/Z & High & Protocol \\
+\hline
+17 & when valid is low, data must be 0 & Valid Coverage: valid signal: 0, 1 Sample Criteria: rst == 0 & Valid checker: (rst == 0 \&\& valid == 0) $\rightarrow$ data == 0 & Medium & Protocol \\
+\hline
+\end{longtable}
+\end{landscape}
